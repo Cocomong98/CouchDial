@@ -63,8 +63,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .section {
   display: grid;
   align-items: center;
-  min-block-size: calc(100vh - var(--nav-offset));
-  min-block-size: calc(100svh - var(--nav-offset));
   padding-block: var(--section-space);
 }
 .hero {
@@ -120,6 +118,7 @@ p { margin: .65rem 0 0; }
 .section-heading p { margin: 1rem auto 0; max-width: 34rem; font-size: clamp(1rem, 1.65vw, 1.2rem); }
 .section p { word-break: keep-all; overflow-wrap: anywhere; }
 .setup { background: radial-gradient(ellipse at 50% 45%, #2d473a, #12211a 70%); }
+.features, .setup { --section-space: clamp(3rem, 7vw, 6rem); }
 .download-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr); align-items: center; gap: clamp(1.75rem, 6.5vw, 5rem); }
 .setup p, .download p { color: var(--muted-dark); }
 .steps { list-style: none; max-width: 65rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 4vw, 3rem); margin: clamp(1.75rem, 7vh, 4rem) auto 0; padding: 0; }
@@ -184,6 +183,10 @@ p { margin: .65rem 0 0; }
   .nav-download { padding-inline: .55rem; }
   .actions .button { padding-inline: .8rem; font-size: .9rem; }
   .footer-row { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 32rem) and (orientation: portrait) {
+  .hero { --section-space: clamp(1rem, 3vh, 1.6rem); }
+  .hero-layout { gap: clamp(.8rem, 2vh, 1.25rem); }
 }
 @media (max-width: 19rem) {
   .nav { flex-wrap: wrap; }

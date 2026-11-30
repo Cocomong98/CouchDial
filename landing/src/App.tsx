@@ -1,4 +1,4 @@
-import { Demo } from './Demo';
+import { Demo, DemoImage } from './Demo';
 import { FeatureTabs } from './FeatureTabs';
 import { InstallCommand } from './InstallCommand';
 
@@ -33,19 +33,19 @@ export function App() {
               description="아이폰에서 오른쪽 방향키와 선택을 누르면 Mac에 YouTube 영상 목록이 열립니다. 목록에서 Blender 영상을 고른 뒤 재생하고 음량을 올립니다."
               caption="배포판 UI · YouTube 재생 예시">
               <div className="watch-mac capture-mac">
-                <img src="./assets/release-ui/home-start.webp" width="1440" height="810" alt="" className="capture-initial" fetchPriority="high" />
-                <img src="./assets/release-ui/home-selected.webp" width="1440" height="810" alt="" className="watch-selected" />
+                <DemoImage src="./assets/release-ui/home-start.webp" width="1440" height="810" alt="" className="capture-initial" fetchPriority="high" />
+                <DemoImage src="./assets/release-ui/home-selected.webp" width="1440" height="810" alt="" className="watch-selected" />
                 <div className="watch-list">
-                  <img src="./assets/release-ui/youtube-list.webp" width="1280" height="720" alt="" />
+                  <DemoImage src="./assets/release-ui/youtube-list.webp" width="1280" height="720" alt="" />
                   <i className="watch-result-focus"></i>
                 </div>
-                <img src="./assets/release-ui/youtube-player-42.webp" width="880" height="495" alt="" className="watch-player" />
+                <DemoImage src="./assets/release-ui/youtube-player-42.webp" width="880" height="495" alt="" className="watch-player" />
                 <video className="watch-footage" src="./assets/release-ui/big-buck-bunny.mp4" poster="./assets/release-ui/youtube-player-42.webp" width="880" height="495" muted playsInline preload="none"></video>
-                <img src="./assets/release-ui/volume-before.webp" width="168" height="388" alt="" className="capture-osd watch-osd-initial" />
-                <img src="./assets/release-ui/volume-after.webp" width="168" height="388" alt="" className="capture-osd watch-osd-result" />
+                <DemoImage src="./assets/release-ui/volume-before.webp" width="168" height="388" alt="" className="capture-osd watch-osd-initial" />
+                <DemoImage src="./assets/release-ui/volume-after.webp" width="168" height="388" alt="" className="capture-osd watch-osd-result" />
               </div>
               <div className="watch-phone capture-phone">
-                <img src="./assets/release-ui/remote-home.webp" width="390" height="844" alt="" />
+                <DemoImage src="./assets/release-ui/remote-home.webp" width="390" height="844" alt="" />
                 <i className="watch-press right"></i><i className="watch-press ok"></i>
                 <i className="watch-press play"></i><i className="watch-press volume"></i>
               </div>
@@ -69,12 +69,12 @@ export function App() {
                   description="아이폰에서 빅 벅 버니 블렌더를 전송하면 Mac의 YouTube 검색창에 같은 검색어와 영상 목록이 나타납니다."
                   caption="무음 데모">
                   <div className="search-remote capture-phone">
-                    <img src="./assets/release-ui/search-initial.webp" width="390" height="279" alt="" className="capture-initial" />
-                    <img src="./assets/release-ui/search-input.webp" width="390" height="279" alt="" className="capture-result" />
+                    <DemoImage src="./assets/release-ui/search-initial.webp" width="390" height="279" alt="" className="capture-initial" />
+                    <DemoImage src="./assets/release-ui/search-input.webp" width="390" height="279" alt="" className="capture-result" />
                     <i className="watch-press send"></i>
                   </div>
                   <div className="search-mac capture-mac">
-                    <img src="./assets/release-ui/youtube-results.webp" width="1280" height="720" alt="" />
+                    <DemoImage src="./assets/release-ui/youtube-results.webp" width="1280" height="720" alt="" />
                   </div>
                 </Demo>
               </>,
@@ -88,11 +88,11 @@ export function App() {
                   caption="무음 데모">
                   <div className="feature-pair seek-pair">
                     <div className="capture-mac seek-mac">
-                      <img src="./assets/release-ui/youtube-seek-before.webp" width="880" height="495" alt="" className="capture-initial" />
-                      <img src="./assets/release-ui/youtube-seek-after.webp" width="880" height="495" alt="" className="capture-result" />
+                      <DemoImage src="./assets/release-ui/youtube-seek-before.webp" width="880" height="495" alt="" className="capture-initial" />
+                      <DemoImage src="./assets/release-ui/youtube-seek-after.webp" width="880" height="495" alt="" className="capture-result" />
                     </div>
                     <div className="capture-phone seek-remote">
-                      <img src="./assets/release-ui/remote-seek.webp" width="390" height="236" alt="" />
+                      <DemoImage src="./assets/release-ui/remote-seek.webp" width="390" height="236" alt="" />
                       <i className="watch-press forward"></i>
                     </div>
                   </div>
@@ -110,21 +110,21 @@ export function App() {
                   <div className="feature-pair brightness-pair">
                     <div className="brightness-screens">
                       <div>
-                        <div className="capture-mac"><img src="./assets/release-ui/home-selected.webp" width="1440" height="810" alt="" /></div>
+                        <div className="capture-mac"><DemoImage src="./assets/release-ui/home-selected.webp" width="1440" height="810" alt="" /></div>
                         <small>외장 모니터</small>
                       </div>
                       <div>
                         <div className="capture-mac brightness-internal">
-                          <img src="./assets/release-ui/home-start.webp" width="1440" height="810" alt="" />
-                          <img src="./assets/release-ui/brightness-before.webp" width="168" height="388" alt="" className="capture-osd brightness-osd-initial" />
-                          <img src="./assets/release-ui/brightness-after.webp" width="168" height="388" alt="" className="capture-osd brightness-osd-result" />
+                          <DemoImage src="./assets/release-ui/home-start.webp" width="1440" height="810" alt="" />
+                          <DemoImage src="./assets/release-ui/brightness-before.webp" width="168" height="388" alt="" className="capture-osd brightness-osd-initial" />
+                          <DemoImage src="./assets/release-ui/brightness-after.webp" width="168" height="388" alt="" className="capture-osd brightness-osd-result" />
                         </div>
                         <small>MacBook</small>
                       </div>
                     </div>
                     <div className="capture-phone brightness-remote">
-                      <img src="./assets/release-ui/brightness-initial.webp" width="390" height="583" alt="" className="capture-initial" />
-                      <img src="./assets/release-ui/brightness-changed.webp" width="390" height="583" alt="" className="capture-result" />
+                      <DemoImage src="./assets/release-ui/brightness-initial.webp" width="390" height="583" alt="" className="capture-initial" />
+                      <DemoImage src="./assets/release-ui/brightness-changed.webp" width="390" height="583" alt="" className="capture-result" />
                     </div>
                   </div>
                 </Demo>
@@ -143,18 +143,18 @@ export function App() {
               description="같은 Wi-Fi에서 아이폰으로 Mac의 예시 QR을 스캔합니다. 아이폰에는 실제 웹 리모컨이 열리고 Mac에는 리모컨 연결됨이 표시됩니다."
               caption="무음 데모">
               <div className="wifi-mac capture-mac">
-                <img src="./assets/release-ui/pairing.webp" width="1440" height="810" alt="" className="capture-initial" />
-                <img src="./assets/release-ui/pairing-complete.webp" width="1440" height="810" alt="" className="capture-result" />
+                <DemoImage src="./assets/release-ui/pairing.webp" width="1440" height="810" alt="" className="capture-initial" />
+                <DemoImage src="./assets/release-ui/pairing-complete.webp" width="1440" height="810" alt="" className="capture-result" />
               </div>
               <div className="wifi-phone capture-phone">
                 <div className="wifi-camera">
                   <div className="camera-preview">
-                    <img src="./assets/release-ui/example-qr.webp" width="270" height="262" alt="" />
+                    <DemoImage src="./assets/release-ui/example-qr.webp" width="270" height="262" alt="" />
                     <i></i>
                   </div>
                   <small>카메라 데모</small>
                 </div>
-                <img src="./assets/release-ui/remote-home.webp" width="390" height="844" alt="" className="wifi-remote" />
+                <DemoImage src="./assets/release-ui/remote-home.webp" width="390" height="844" alt="" className="wifi-remote" />
               </div>
             </Demo>
             <ol className="steps">
@@ -175,7 +175,7 @@ export function App() {
                 description="DMG 안의 CouchDial 앱을 응용 프로그램 폴더에 옮기면 설치됩니다."
                 caption="무음 데모">
                 <div className="install-panel demo-device">
-                  <div className="install-before"><img src="./assets/couchdial-icon.png" width="34" height="34" alt="" /> <span className="install-arrow">→</span> <span>응용 프로그램</span></div>
+                  <div className="install-before"><DemoImage src="./assets/couchdial-icon.png" width="34" height="34" alt="" /> <span className="install-arrow">→</span> <span>응용 프로그램</span></div>
                   <div className="install-after"><span className="install-check">✓</span>응용 프로그램에 추가</div>
                 </div>
               </Demo>
@@ -197,7 +197,7 @@ export function App() {
               <Demo name="update" title="앱 업데이트" className="demo-compact"
                 description="CouchDial 0.4.0의 앱 정보에서 업데이트 확인을 선택하는 화면"
                 caption="무음 데모">
-                <div className="capture-mac"><img src="./assets/release-ui/update.webp" width="1440" height="810" alt="" /><i className="watch-press update-check"></i></div>
+                <div className="capture-mac"><DemoImage src="./assets/release-ui/update.webp" width="1440" height="810" alt="" /><i className="watch-press update-check"></i></div>
               </Demo>
               <a className="text-link" href="https://github.com/Cocomong98/CouchDial/blob/main/CHANGELOG.md">변경 기록 보기 <span aria-hidden="true">↗</span></a>
             </div>
