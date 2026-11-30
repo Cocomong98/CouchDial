@@ -68,7 +68,7 @@ final class Updater: ObservableObject {
     }
 
     private static let upstreamRelease = URL(string: "https://api.github.com/repos/Arunprakaash/mac-tv/releases/latest")!
-    private static let publicRelease = URL(string: "https://api.github.com/repos/Cocomong98/MacTV-Custom/releases/latest")!
+    private static let publicRepositories = ["Cocomong98/CouchDial", "Cocomong98/MacTV-Custom"]
     private static let checkInterval: TimeInterval = 24 * 60 * 60
     private var timer: Timer?
     private var idleTimer: Timer?
@@ -135,28 +135,16 @@ final class Updater: ObservableObject {
         default: break
         }
         state = .checking
-        var request = URLRequest(url: publicEdition ? Self.publicRelease : Self.upstreamRelease, timeoutInterval: 20)
+        if publicEdition {
+            Task { await checkPublicRelease() }
+            return
+        }
+        var request = URLRequest(url: Self.upstreamRelease, timeoutInterval: 20)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        URLSession.shared.dataTask(with: request) { [weak self] data, response, error in
+        URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
             let release = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
             Task { @MainActor in
                 guard let shared = self else { return }
-                if publicEdition {
-                    guard (response as? HTTPURLResponse)?.statusCode == 200, let release else {
-                        shared.state = .failed("GitHub에서 업데이트를 확인할 수 없습니다. 다시 시도하세요.")
-                        return
-                    }
-                    do {
-                        if let update = try Self.couchDialUpdate(from: release, currentVersion: Self.currentVersion) {
-                            shared.state = .available(update)
-                        } else {
-                            shared.state = .upToDate
-                        }
-                    } catch {
-                        shared.state = .failed("공개 릴리스의 업데이트 정보를 확인할 수 없습니다.")
-                    }
-                    return
-                }
                 guard let release, let tag = release["tag_name"] as? String else {
                     shared.state = .failed(error == nil ? "Couldn't read the latest release." : "Couldn't reach GitHub.")
                     return
@@ -182,6 +170,28 @@ final class Updater: ObservableObject {
         }.resume()
     }
 
+    private func checkPublicRelease() async {
+        for repository in Self.publicRepositories {
+            let url = URL(string: "https://api.github.com/repos/\(repository)/releases/latest")!
+            var request = URLRequest(url: url, timeoutInterval: 20)
+            request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+            guard let (data, response) = try? await URLSession.shared.data(for: request),
+                  let status = (response as? HTTPURLResponse)?.statusCode else { break }
+            // Before the rename, GitHub reports the new repository path as missing.
+            if status == 404 { continue }
+            guard status == 200,
+                  let release = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { break }
+            do {
+                let update = try Self.couchDialUpdate(from: release, currentVersion: Self.currentVersion)
+                state = update.map { .available($0) } ?? .upToDate
+            } catch {
+                state = .failed("공개 릴리스의 업데이트 정보를 확인할 수 없습니다.")
+            }
+            return
+        }
+        state = .failed("GitHub에서 업데이트를 확인할 수 없습니다. 다시 시도하세요.")
+    }
+
     /// Dotted version comparison: 0.10 is newer than 0.9, and 0.12 than 0.11.1.
     nonisolated static func isNewer(_ candidate: String, than current: String) -> Bool {
         let a = candidate.split(separator: ".").map { Int($0) ?? 0 }
@@ -202,11 +212,12 @@ final class Updater: ObservableObject {
         guard isStableVersion(version) else { throw ReleaseError.invalidRelease }
         guard isNewer(version, than: currentVersion) else { return nil }
         let name = "CouchDial-\(version).dmg"
-        let expectedURL = "https://github.com/Cocomong98/MacTV-Custom/releases/download/\(tag)/\(name)"
+        let expectedURLs = publicRepositories.map { "https://github.com/\($0)/releases/download/\(tag)/\(name)" }
         let assets = release["assets"] as? [[String: Any]] ?? []
         let matches = assets.filter { $0["name"] as? String == name }
         guard matches.count == 1, let asset = matches.first,
-              asset["browser_download_url"] as? String == expectedURL, let url = URL(string: expectedURL),
+              let link = asset["browser_download_url"] as? String, expectedURLs.contains(link),
+              let url = URL(string: link),
               let digest = asset["digest"] as? String, digest.hasPrefix("sha256:"),
               digest.count == 71, digest.dropFirst(7).utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) })
         else { throw ReleaseError.invalidRelease }
