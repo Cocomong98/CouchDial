@@ -8,7 +8,7 @@
 
 CouchDial은 Mac에서 영상을 보고 아이폰을 리모컨으로 쓰는 오픈소스 macOS 앱입니다. 맥북 화면으로 바로 보거나 Mac을 모니터나 TV에 연결해 큰 화면으로 볼 수 있습니다.
 
-[Mac용 다운로드](https://github.com/Cocomong98/MacTV-Custom/releases/latest) · [변경 기록](CHANGELOG.md)
+[Mac용 다운로드](https://github.com/Cocomong98/CouchDial/releases/latest) · [변경 기록](CHANGELOG.md)
 
 ## 왜 만들었나요?
 
@@ -48,7 +48,7 @@ CouchDial은 Mac에서 영상을 보고 아이폰을 리모컨으로 쓰는 오�
 
 **macOS 14 Sonoma 이상**을 사용하는 Apple Silicon·Intel Mac을 지원합니다.
 
-1. 최신 릴리스에서 `CouchDial-<버전>.dmg`를 다운로드합니다. [GitHub Releases](https://github.com/Cocomong98/MacTV-Custom/releases/latest)
+1. 최신 릴리스에서 `CouchDial-<버전>.dmg`를 다운로드합니다. [GitHub Releases](https://github.com/Cocomong98/CouchDial/releases/latest)
 2. DMG를 열고 앱을 **응용 프로그램** 폴더로 옮깁니다. 번들 파일명은 `MacTV Custom.app`이고, 실행하면 **CouchDial**로 표시됩니다.
 3. Mac과 아이폰을 같은 Wi-Fi에 연결합니다. CouchDial이 로컬 네트워크 접근을 요청하면 허용하고, 화면의 QR을 아이폰으로 스캔합니다.
 
@@ -59,13 +59,13 @@ CouchDial은 Mac에서 영상을 보고 아이폰을 리모컨으로 쓰는 오�
 ### Homebrew 설치
 
 ```bash
-brew tap Cocomong98/mactv https://github.com/Cocomong98/MacTV-Custom.git
+brew tap Cocomong98/mactv https://github.com/Cocomong98/CouchDial.git
 brew install --cask Cocomong98/mactv/mactv-custom
 ```
 
 ### 업데이트
 
-CouchDial 0.4.0부터 **설정 → 앱 정보 → 업데이트 확인**에서 새 버전을 확인하고 **업데이트 및 재시작**으로 설치할 수 있습니다. 0.3.1 이하에서는 DMG 또는 Homebrew로 먼저 업데이트하세요.
+CouchDial 0.5.1부터 **설정 → 앱 정보 → 업데이트 확인**에서 새 버전을 확인하고 **업데이트 및 재시작**으로 설치할 수 있습니다. 저장소 주소 변경 전에 0.5.1로 업데이트하지 않은 경우, DMG 또는 Homebrew로 한 번 업데이트하세요.
 
 ```bash
 brew update
@@ -83,7 +83,7 @@ bash scripts/test-custom.sh
 ```
 
 - [기여 가이드](CONTRIBUTING.md) · [개발 로드맵](docs/ROADMAP.md) · [테스트 계획](docs/TEST_PLAN.md) · [브랜치와 배포](docs/RELEASING.md)
-- 버그나 사용 중 겪은 문제는 [CouchDial 이슈](https://github.com/Cocomong98/MacTV-Custom/issues)에 남겨 주세요.
+- 버그나 사용 중 겪은 문제는 [CouchDial 이슈](https://github.com/Cocomong98/CouchDial/issues)에 남겨 주세요.
 
 ## 원본 프로젝트와 라이선스
 

@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Check the latest [MacTV Custom release](https://github.com/Cocomong98/MacTV-Custom/releases/latest) before reporting.
+Check the latest [MacTV Custom release](https://github.com/Cocomong98/CouchDial/releases/latest) before reporting.
 
 ## Reporting a problem
 
 Please don't open a public issue for a security problem. Report it privately instead:
 
-- Use the [private vulnerability report](https://github.com/Cocomong98/MacTV-Custom/security/advisories/new) for MacTV Custom.
+- Use the [private vulnerability report](https://github.com/Cocomong98/CouchDial/security/advisories/new) for MacTV Custom.
 - Use [upstream's reporting instructions](https://github.com/Arunprakaash/mac-tv/blob/main/SECURITY.md) for issues reproduced in the original Mac TV.
 
 Include the affected version and the steps used to reproduce the problem. Keep QR codes, pairing keys and account details out of the report.

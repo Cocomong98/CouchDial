@@ -4,7 +4,7 @@
 
 복구용 원본은 형제 폴더 `MacTV-Upstream`의 `v0.22` 체크아웃에 있다. `MacTV-Custom`은 이 커밋의 이력을 이어받으며, 첫 공개 버전 `0.1.0`부터 [브랜치와 배포](RELEASING.md) 흐름을 사용한다.
 
-첫 버전 `0.1.0`의 DMG와 SHA‑256을 GitHub Releases에 게시했다. 태그의 자동 배포 실행 여부는 이후 배포에서 확인한다. [첫 공개 릴리스](https://github.com/Cocomong98/MacTV-Custom/releases/tag/v0.1.0)
+첫 버전 `0.1.0`의 DMG와 SHA‑256을 GitHub Releases에 게시했다. 태그의 자동 배포 실행 여부는 이후 배포에서 확인한다. [첫 공개 릴리스](https://github.com/Cocomong98/CouchDial/releases/tag/v0.1.0)
 
 `0.2.0`에는 국내 OTT 타일 아이콘, 한국어 첫 연결과 새 앱 아이콘을 적용했다. 같은 인증서로 서명한 연속 버전의 Homebrew 실행 승인 승계는 실기기 검증 항목으로 남아 있다.
 
@@ -12,11 +12,11 @@
 
 README의 YouTube 광고 필터 설치 안내와 원본 화면 이미지 삽입을 정리했다. 기본 타일을 서비스명·공통 기호·색 배경으로 바꾸고, 기본 파비콘 요청과 앱 번들의 로고 묶음을 제거했다. 공개 이름은 CouchDial로 결정했다. 공개판은 일반 YouTube 웹을 사용하고 기존 이미지 파일을 현재 공개 트리에서 제외한다. 모니터·휴대전화 그림과 기존 타일은 별도 CouchDial Local 빌드에서 사용한다. 공개판 앱 아이콘 재배포 권한과 다음 Cask의 실기기 업그레이드 확인이 남아 있다.
 
-**CouchDial 0.3.0**을 GitHub Releases에 게시했다. 기존 Homebrew Cask는 새 DMG와 SHA‑256을 사용한다. 게시된 두 파일이 로컬 검증본과 일치하는 것을 확인했다. macOS 실행 승인 승계와 아이폰 실기기 확인은 남아 있다. [CouchDial 0.3.0](https://github.com/Cocomong98/MacTV-Custom/releases/tag/v0.3.0)
+**CouchDial 0.3.0**을 GitHub Releases에 게시했다. 기존 Homebrew Cask는 새 DMG와 SHA‑256을 사용한다. 게시된 두 파일이 로컬 검증본과 일치하는 것을 확인했다. macOS 실행 승인 승계와 아이폰 실기기 확인은 남아 있다. [CouchDial 0.3.0](https://github.com/Cocomong98/CouchDial/releases/tag/v0.3.0)
 
 0.3.0 DMG는 사용자 기기에서 정상 동작했고, 다른 기기에서는 Safari가 첫 연결의 `.local` 주소에서 응답을 받지 못했다. `add-remote-ip-pairing`에서 첫 연결 QR을 IPv4 주소로 바꾼 테스트 빌드를 만들었다. 문제가 발생한 기기에서 새 QR 또는 기존판의 숫자 IP로 재검증할 예정이다.
 
-**CouchDial 0.3.1**을 공개했다. 같은 Wi-Fi의 첫 QR을 IPv4로 열도록 수정했고 기존 Cask를 0.3.1로 갱신했다. 공개 다운로드 체크섬을 확인했다. 신고 기기에서는 0.3.1로 첫 화면, 방향키 조작, Safari 재연결을 검증할 예정이다. [CouchDial 0.3.1](https://github.com/Cocomong98/MacTV-Custom/releases/tag/v0.3.1)
+**CouchDial 0.3.1**을 공개했다. 같은 Wi-Fi의 첫 QR을 IPv4로 열도록 수정했고 기존 Cask를 0.3.1로 갱신했다. 공개 다운로드 체크섬을 확인했다. 신고 기기에서는 0.3.1로 첫 화면, 방향키 조작, Safari 재연결을 검증할 예정이다. [CouchDial 0.3.1](https://github.com/Cocomong98/CouchDial/releases/tag/v0.3.1)
 
 Mac의 설정·제어 센터·팝업과 아이폰 웹 리모컨의 설정·조작 안내를 한국어로 정리했다. 홈에서 순환하는 작품 이미지의 출처와 화면 보호기의 차이는 [UI 명세](UI_SPEC.md)에 기록했다.
 
