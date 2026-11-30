@@ -23,6 +23,12 @@ struct UpdaterTests {
         #expect(update.notes == "릴리스 변경 내용")
         #expect(try Updater.couchDialUpdate(from: release, currentVersion: "0.3.2") == nil)
         #expect(try Updater.couchDialUpdate(from: release, currentVersion: "0.4.0") == nil)
+        let renamed = download.replacingOccurrences(of: "/MacTV-Custom/", with: "/CouchDial/")
+        let renamedAsset = asset.merging(["browser_download_url": renamed]) { _, new in new }
+        release["assets"] = [renamedAsset]
+        #expect(try Updater.couchDialUpdate(from: release, currentVersion: "0.3.1")?.download.absoluteString == renamed)
+        release["assets"] = [asset, renamedAsset]
+        #expect(throws: Updater.ReleaseError.self) { try Updater.couchDialUpdate(from: release, currentVersion: "0.3.1") }
         release["assets"] = [asset.merging(["browser_download_url": "https://example.com/\(name)"]) { _, new in new }]
         #expect(throws: Updater.ReleaseError.self) { try Updater.couchDialUpdate(from: release, currentVersion: "0.3.1") }
         release["assets"] = [asset.filter { $0.key != "digest" }]
