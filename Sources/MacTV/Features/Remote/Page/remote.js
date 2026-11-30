@@ -263,7 +263,7 @@ async function readState() {
     settleOnHome(s.home);
     online(true, s.displaysSleeping === true);
     document.body.classList.toggle('guest', s.guest === true);
-    if (s.guest === true) document.querySelectorAll('.scrim.show').forEach(sheet => sheet.classList.remove('show'));
+    if (s.guest === true) closeSheets(false);
     const focused = appFocus();
     apps = s.apps;
     currentLocalMovie = s.currentLocalMovie || null;
@@ -712,7 +712,7 @@ function renderApps(focused = appFocus()) {
   add.innerHTML = '<span class="art">+</span><span>앱 추가</span>';
   add.onclick = () => { haptic('tick'); openAdd(); };
   box.appendChild(add);
-  $('#edit-apps').textContent = editing ? '완료' : '편집';
+  $('#edit-apps').textContent = editing ? '편집 완료' : '편집';
   $('#edit-apps').classList.toggle('on', editing);
   $('#edit-apps').disabled = appMutationPending;
   $('#edit-note').hidden = !editing;
@@ -796,7 +796,7 @@ function renderFiles() {
   }
 }
 $('#open-files').onclick = () => {
-  haptic('tick'); $('#apps-sheet').classList.remove('show'); $('#files-sheet').classList.add('show');
+  haptic('tick'); openSheet('files-sheet');
   fileTrail = []; fileEntries = []; fileNext = null; $('#files-filter').value = '';
   selectedMovie = currentLocalMovie;
   $('#movie-options').hidden = !selectedMovie; $('#subtitle-panel').hidden = true;
@@ -858,8 +858,7 @@ $('#subtitle-search-web').onclick = () => {
 };
 
 function openAdd() {
-  $('#apps-sheet').classList.remove('show');
-  $('#add-sheet').classList.add('show');
+  openSheet('add-sheet');
   $('#add-msg').textContent = '';
   $('#add-msg').className = 'note';
   addTab('web');
@@ -880,7 +879,10 @@ function added(result) {
   msg.className = 'note ok';
   msg.textContent = `${result.name}이(가) TV에 추가되었습니다.`;
   refresh();
-  setTimeout(() => { closeSheets(); }, 1400);
+  clearTimeout(addCloseTimer);
+  addCloseTimer = setTimeout(() => {
+    if (activeSheet?.id === 'add-sheet') closeSheets();
+  }, 1400);
 }
 function failed(e) {
   haptic('error');
@@ -923,12 +925,20 @@ async function searchMac() {
 }
 
 // A six-digit code is exchanged once for a separate device credential.
-function showPair() { if ($('#pair').classList.contains('show')) return; $('#pair').classList.add('show'); setTimeout(() => $('#code').focus(), 50); }
+function showPair() {
+  if ($('#pair').classList.contains('show')) return;
+  closeSheets(false);
+  $('#pair').classList.add('show');
+  $('main').inert = true;
+  $('#code').focus();
+}
 async function pair(code, name) {
   const data = await request('/pair', { code, name }, false);
   key = data.token;
   store.set(key);
   $('#pair').classList.remove('show');
+  $('main').inert = false;
+  $('#tab-click').focus({ preventScroll: true });
   $('#pair-err').textContent = '';
   $('#code').value = '';
   return refresh();
@@ -1113,7 +1123,7 @@ $('#open-website').onsubmit = async e => {
     await api('/browser/open', { url });
     input.value = '';
     haptic('tap');
-    closeInputSheet('address-sheet', 'open-address');
+    closeInputSheet('address-sheet');
     await refresh();
   } catch (error) {
     if (error.message !== 'unpaired') {
@@ -1157,29 +1167,74 @@ $('#type').onsubmit = async e => {
   } else if (typed.value === t) {
     // The Mac acknowledged the request. Keep the draft available if the website ignored it.
     lastSentText = t;
-    closeInputSheet('text-sheet', 'open-text');
+    closeInputSheet('text-sheet');
   }
 };
 
 // Sheets
-function closeInputSheet(sheet, trigger) {
-  const panel = $('#' + sheet);
-  if (!panel.classList.contains('show')) return;
-  panel.classList.remove('show');
-  $('#' + trigger).focus();
-}
+let activeSheet = null;
+let sheetTrigger = null;
+let settingsRow = null;
+let addCloseTimer = 0;
 let brightnessShortcut = false;
-const closeSheets = () => {
-  const closingBrightnessShortcut = brightnessShortcut && $('#power-sheet').classList.contains('show');
+
+function focusSheet(panel) {
+  const dialog = panel.querySelector('.sheet');
+  dialog.tabIndex = -1;
+  dialog.focus({ preventScroll: true });
+}
+
+function openSheet(id, trigger = null, moveFocus = true) {
+  clearTimeout(addCloseTimer);
+  if (trigger) sheetTrigger = $(trigger);
+  activeSheet?.classList.remove('show');
+  activeSheet = $('#' + id);
+  $('main').inert = true;
+  activeSheet.classList.add('show');
+  if (moveFocus) focusSheet(activeSheet);
+}
+
+function closeInputSheet(sheet) {
+  if (activeSheet?.id === sheet) closeSheets();
+}
+
+function closeSheets(restoreFocus = true) {
+  if (!activeSheet) return;
+  clearTimeout(addCloseTimer);
+  activeSheet.classList.remove('show');
+  activeSheet = null;
+  $('main').inert = $('#pair').classList.contains('show');
+  const trigger = sheetTrigger;
+  sheetTrigger = null;
   brightnessShortcut = false;
-  closeInputSheet('text-sheet', 'open-text');
-  closeInputSheet('address-sheet', 'open-address');
-  document.querySelectorAll('.scrim').forEach(s => s.classList.remove('show'));
-  if (closingBrightnessShortcut) $('#open-brightness').focus();
+  settingsRow = null;
   if (editing) { editing = false; renderApps(); }
-};
+  if (restoreFocus) trigger?.focus({ preventScroll: true });
+}
+
+document.addEventListener('keydown', event => {
+  if (!activeSheet || event.isComposing || event.keyCode === 229) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeSheets();
+    return;
+  }
+  if (event.key !== 'Tab') return;
+  const stops = [...activeSheet.querySelectorAll('button, input, select, textarea, a[href], [tabindex]')]
+    .filter(item => !item.disabled && item.tabIndex >= 0 && item.getClientRects().length);
+  const first = stops[0], last = stops.at(-1), focus = document.activeElement;
+  if (!first) {
+    event.preventDefault();
+    return;
+  }
+  if (!stops.includes(focus) || (event.shiftKey ? focus === first : focus === last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+});
+
 document.querySelectorAll('.scrim').forEach(s => s.addEventListener('click', e => { if (e.target === s) closeSheets(); }));
-document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeSheets);
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeSheets());
 const inputViewport = window.visualViewport;
 function fitInputSheet() {
   const panel = document.querySelector('.input-scrim.show');
@@ -1193,7 +1248,7 @@ inputViewport?.addEventListener('resize', fitInputSheet);
 inputViewport?.addEventListener('scroll', fitInputSheet);
 function openInputSheet(sheet, field) {
   haptic('tick');
-  $('#' + sheet).classList.add('show');
+  openSheet(sheet, sheet === 'text-sheet' ? '#open-text' : '#open-address', false);
   fitInputSheet();
   // iOS requires focusing the input within the tap that opened the sheet.
   $('#' + field).focus();
@@ -1203,12 +1258,22 @@ $('#open-text').onclick = () => {
   if (typed.value === lastSentText) typed.select();
 };
 $('#open-address').onclick = () => openInputSheet('address-sheet', 'website-address');
-$('#open-apps').onclick = () => { haptic('tick'); refresh(); $('#apps-sheet').classList.add('show'); };
-$('#open-power').onclick = () => { brightnessShortcut = false; haptic('tick'); resetSleep(); showPage('settings-main'); refresh(); loadDevices(); loadShares(); loadJellyfin(); $('#power-sheet').classList.add('show'); };
+$('#open-apps').onclick = () => { haptic('tick'); openSheet('apps-sheet', '#open-apps'); refresh(); };
+$('#open-power').onclick = () => {
+  brightnessShortcut = false;
+  haptic('tick');
+  resetSleep();
+  showPage('settings-main');
+  openSheet('power-sheet', '#open-power');
+  refresh();
+  loadDevices();
+  loadShares();
+  loadJellyfin();
+};
 $('#open-brightness').onclick = () => {
   brightnessShortcut = true;
   haptic('tick');
-  $('#power-sheet').classList.add('show');
+  openSheet('power-sheet', '#open-brightness', false);
   showPage('page-display');
   const label = $('#brightness-label');
   label.focus({ preventScroll: true });
@@ -1244,11 +1309,20 @@ function showPage(id) {
     refreshBrightness();
   }
 }
-document.querySelectorAll('#power-sheet [data-page]').forEach(row => row.onclick = () => { haptic('tick'); showPage(row.dataset.page); });
+document.querySelectorAll('#power-sheet [data-page]').forEach(row => row.onclick = () => {
+  haptic('tick');
+  settingsRow = row;
+  showPage(row.dataset.page);
+  $('#' + row.dataset.page + ' [data-back]').focus({ preventScroll: true });
+});
 document.querySelectorAll('#power-sheet [data-back]').forEach(back => back.onclick = () => {
   haptic('tick');
   if (brightnessShortcut) closeSheets();
-  else showPage('settings-main');
+  else {
+    showPage('settings-main');
+    settingsRow?.focus();
+    settingsRow = null;
+  }
 });
 document.querySelectorAll('#sleep-chips button').forEach(b => b.onclick = () => {
   const m = Number(b.dataset.m);

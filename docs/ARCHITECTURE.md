@@ -12,7 +12,7 @@
 
 ## OTT와 유튜브
 
-국내 OTT 네 종은 `Catalog.services`에 일반 웹 타일로 등록한다. 초기 설정, 홈, 아이폰의 앱 목록은 기존 카탈로그 경로를 사용한다. 프로필에서 선택한 내장 또는 외부 웹 플레이어가 해당 공식 사이트를 연다. 네 타일의 이름과 실행 이벤트는 기존 사용 통계에서 제외한다. [웨이브](https://www.wavve.com) · [왓챠](https://watcha.com) · [티빙](https://www.tving.com) · [라프텔](https://laftel.net)
+국내 OTT 다섯 종은 `Catalog.services`에 일반 웹 타일로 등록한다. 초기 설정, 홈, 아이폰의 앱 목록은 기존 카탈로그 경로를 사용한다. 프로필의 기본 플레이어는 내장 WebKit이며, Chrome 또는 Brave를 선택하면 각 서비스의 공식 웹을 별도 앱 모드 창으로 연다. 다섯 타일의 이름과 실행 이벤트는 기존 사용 통계에서 제외한다. [웨이브](https://www.wavve.com) · [왓챠](https://watcha.com) · [티빙](https://www.tving.com) · [라프텔](https://laftel.net) · [쿠팡플레이](https://www.coupangplay.com)
 
 플레이어별 로그인, 쿠키 유지, DRM, 화질, 전체화면, 방향키 조작을 확인한다. 내장 웹 플레이어가 실패하면 원본의 외부 브라우저 경로를 검토한다. DRM 우회는 범위에서 제외한다.
 

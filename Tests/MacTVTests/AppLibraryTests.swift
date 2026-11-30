@@ -43,6 +43,7 @@ struct AppLibraryTests {
                 ("watcha", "왓챠", "https://watcha.com/"),
                 ("tving", "티빙", "https://www.tving.com/"),
                 ("laftel", "라프텔", "https://laftel.net/"),
+                ("coupangplay", "쿠팡플레이", "https://www.coupangplay.com/"),
             ]
             let ids = Set(expected.map { $0.0 })
             let services = library.services()

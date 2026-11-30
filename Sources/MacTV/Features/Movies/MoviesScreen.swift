@@ -223,13 +223,13 @@ extension TVController {
         guard var form = movies?.shareForm else { return }
         let shares = networkShares
         guard let share = shares.add(address: form.address, user: form.user, password: form.password) else {
-            form.message = form.address.isEmpty ? "Type the shared folder's address first." : "Use an address like nas.local/Movies."
+            form.message = form.address.isEmpty ? "공유 폴더 주소를 입력하세요." : "nas.local/Movies 형식으로 입력하세요."
             form.failed = true
             movies?.shareForm = form
             return
         }
         form.connecting = true
-        form.message = "Connecting to \(share.host)…"
+        form.message = "\(share.host)에 연결 중…"
         movies?.shareForm = form
         Task { @MainActor [weak self] in
             // macOS gives up on an unreachable server after about a minute.
@@ -256,7 +256,7 @@ extension TVController {
     private func submitJellyfinForm() {
         guard var form = movies?.shareForm else { return }
         form.connecting = true
-        form.message = "Signing in…"
+        form.message = "로그인 중…"
         movies?.shareForm = form
         let jellyfin = jellyfin
         Task { @MainActor [weak self] in
@@ -280,8 +280,8 @@ extension TVController {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = true
-        panel.prompt = "Add"
-        panel.message = "Choose folders with movies for Mac TV"
+        panel.prompt = "추가"
+        panel.message = "동영상이 있는 폴더를 선택하세요."
         guard let window else { return }
         panel.beginSheetModal(for: window) { response in
             guard response == .OK else { return }
@@ -387,9 +387,9 @@ struct MoviesScreen: View {
         VStack(alignment: .leading, spacing: 14) {
             switch item {
             case .folders:
-                Text(library.movies.isEmpty ? "No movies yet" : "Folders")
+                Text(library.movies.isEmpty ? "동영상이 없습니다" : "폴더")
                     .font(.tv(.title2, emphasized: true))
-                Text(library.scanning ? "Looking for movies…" : foldersLine)
+                Text(library.scanning ? "동영상을 찾는 중…" : foldersLine)
                     .font(.tv(.body)).foregroundStyle(.white.opacity(0.7))
                     .frame(maxWidth: 1100, alignment: .leading)
             case .movie:
@@ -408,10 +408,10 @@ struct MoviesScreen: View {
 
     private var foldersLine: String {
         let names = library.folders.map { FileManager.default.displayName(atPath: $0.path) }
-        let place = names.isEmpty ? "no folders" : ListFormatter.localizedString(byJoining: names)
+        let place = names.isEmpty ? "등록한 폴더 없음" : ListFormatter.localizedString(byJoining: names)
         return library.movies.isEmpty
-            ? "Mac TV shows the video files in \(place). Put movies there, or choose more folders."
-            : "Looking in \(place). Choose more folders, or drives."
+            ? "현재 위치 · \(place). 동영상을 넣거나 다른 폴더를 추가하세요."
+            : "현재 위치 · \(place). 폴더나 드라이브를 더 추가할 수 있습니다."
     }
 
     private func details(of movie: Movie) -> String {
@@ -549,8 +549,8 @@ struct FoldersSheet: View {
     var body: some View {
         let folders = library.suggestedFolders
         VStack(alignment: .leading, spacing: 10) {
-            Text("Folders").font(.tv(.title3, emphasized: true))
-            Text("Mac TV shows the movies in the folders and servers you turn on.")
+            Text("폴더").font(.tv(.title3, emphasized: true))
+            Text("선택한 폴더와 서버의 동영상을 표시합니다.")
                 .font(.tv(.caption2)).foregroundStyle(.white.opacity(0.65))
                 .padding(.bottom, 14)
             ForEach(Array(folders.enumerated()), id: \.element) { index, folder in
@@ -587,7 +587,7 @@ struct FoldersSheet: View {
             row(extras + 1, systemImage: "plus", title: "Add Jellyfin Server…") {
                 Image(systemName: "chevron.right").font(.system(size: 22, weight: .semibold)).opacity(0.6)
             }
-            row(extras + 2, systemImage: "folder.badge.plus", title: "Choose Another Folder…") {
+            row(extras + 2, systemImage: "folder.badge.plus", title: "다른 폴더 선택…") {
                 Image(systemName: "chevron.right").font(.system(size: 22, weight: .semibold)).opacity(0.6)
             }
             InputHintsBar(tv: tv, set: folderHints)
@@ -606,9 +606,9 @@ struct FoldersSheet: View {
         let folders = library.suggestedFolders
         let extras = folders.count + jellyfin.servers.count
         let ok: String
-        if focusedRow < extras { ok = "Toggle" }
-        else { ok = "Open" }
-        return .custom([.moveVertical("Choose"), .select(ok), .back("Close")])
+        if focusedRow < extras { ok = "전환" }
+        else { ok = "열기" }
+        return .custom([.moveVertical("이동"), .select(ok), .back("닫기")])
     }
 
     private func row<Trailing: View>(_ index: Int, systemImage: String, title: String,
@@ -825,7 +825,7 @@ struct MoviePlayerView: View {
 
     private func menuView(_ menu: MoviePlayer.Menu) -> some View {
         let columns = player.menuColumns
-        let titles = columns.count == 2 ? ["Audio", "Subtitles"] : ["Subtitles"]
+        let titles = columns.count == 2 ? ["오디오", "자막"] : ["자막"]
         return HStack(alignment: .top, spacing: 40) {
             ForEach(Array(columns.enumerated()), id: \.offset) { column, options in
                 VStack(alignment: .leading, spacing: 8) {
@@ -851,7 +851,7 @@ struct MoviePlayerView: View {
             InputHintsBar(
                 tv: tv,
                 set: columns.count > 1
-                    ? .custom([.move("Choose"), .select("Select"), .back("Close")])
+                    ? .custom([.move("이동"), .select("선택"), .back("닫기")])
                     : .list
             )
         }
@@ -961,12 +961,12 @@ struct ShareFormSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Text(form.jellyfin ? "Add Jellyfin Server" : "Add Network Share").font(.tv(.title3, emphasized: true))
-            AdderField(label: form.jellyfin ? "Server" : "Shared folder", text: form.address,
-                       placeholder: form.jellyfin ? "e.g. 192.168.1.5:8096" : "e.g. nas.local/Movies", focused: form.row == 0) { set(0) }
-            AdderField(label: "User name", text: form.user, placeholder: form.jellyfin ? "Your Jellyfin user" : "Leave empty for guest",
+            Text(form.jellyfin ? "Jellyfin 서버 추가" : "네트워크 공유 추가").font(.tv(.title3, emphasized: true))
+            AdderField(label: form.jellyfin ? "서버" : "공유 폴더", text: form.address,
+                       placeholder: form.jellyfin ? "예: 192.168.1.5:8096" : "예: nas.local/Movies", focused: form.row == 0) { set(0) }
+            AdderField(label: "사용자 이름", text: form.user, placeholder: form.jellyfin ? "Jellyfin 사용자 이름" : "게스트는 비워 두세요.",
                        focused: form.row == 1) { set(1) }
-            AdderField(label: "Password", text: String(repeating: "•", count: form.password.count), placeholder: "Password",
+            AdderField(label: "암호", text: String(repeating: "•", count: form.password.count), placeholder: "암호",
                        focused: form.row == 2) { set(2) }
             ShelfButton(title: buttonTitle, systemImage: form.jellyfin ? "tv.and.mediabox" : "server.rack",
                         focused: form.row == 3, glass: false) {
@@ -974,8 +974,8 @@ struct ShareFormSheet: View {
                 tv.handle(.select)
             }
             Text(form.message ?? (form.jellyfin
-                ? "Use the user the server's owner made for you. Only a sign-in key is kept, in this Mac's Keychain."
-                : "Type with the keyboard or the remote's typing box. The password stays in this Mac's Keychain."))
+                ? "서버 관리자가 만든 계정을 사용하세요. 로그인 키는 이 Mac의 키체인에 저장됩니다."
+                : "키보드나 리모컨의 TV에서 입력을 사용하세요. 암호는 이 Mac의 키체인에 저장됩니다."))
                 .font(.tv(.caption2, emphasized: form.message != nil))
                 .foregroundStyle(form.failed ? Color(hex: "#FF8A80") : .white.opacity(form.message == nil ? 0.55 : 0.9))
                 .lineLimit(2)
@@ -994,10 +994,10 @@ struct ShareFormSheet: View {
 
     private var buttonTitle: String {
         switch (form.jellyfin, form.connecting) {
-        case (true, true): "Signing In…"
-        case (true, false): "Sign In"
-        case (false, true): "Connecting…"
-        case (false, false): "Connect"
+        case (true, true): "로그인 중…"
+        case (true, false): "로그인"
+        case (false, true): "연결 중…"
+        case (false, false): "연결"
         }
     }
 

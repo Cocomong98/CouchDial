@@ -13,9 +13,13 @@ private struct Layout {
     static let rowGap: CGFloat = 80
 
     let canvas: CGSize
+    let scale: CGFloat
 
-    /// The dock sits a fixed distance from the bottom; extra height goes to the Top Shelf.
-    var dockFrame: CGRect { CGRect(x: (canvas.width - 1728) / 2, y: canvas.height - 320, width: 1728, height: 220) }
+    /// Give the second row more room as a window approaches its minimum size.
+    var dockLift: CGFloat { min(105, max(0, (0.72 - scale) * 290)) }
+    var dockFrame: CGRect {
+        CGRect(x: (canvas.width - 1728) / 2, y: canvas.height - 320 - dockLift, width: 1728, height: 220)
+    }
     /// How far everything moves up when focus goes below the dock.
     var gridShift: CGFloat { dockFrame.midY - Self.tile.height / 2 - 75 }
 }
@@ -23,6 +27,8 @@ private struct Layout {
 struct HomeView: View {
     @ObservedObject var tv: TVController
     @Environment(\.canvasSize) private var canvas
+    @Environment(\.canvasScale) private var canvasScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Namespace private var pills
 
     private var shelfFocused: Bool {
@@ -39,10 +45,10 @@ struct HomeView: View {
     }
 
     var body: some View {
-        let layout = Layout(canvas: canvas)
+        let layout = Layout(canvas: canvas, scale: canvasScale)
         let rowStride = Layout.tile.height + Layout.rowGap
         // Dock (row 0) sits at rest; row 1 brings the grid up; each subsequent row scrolls by rowStride.
-        let gridOffset: CGFloat = shelfFocused ? 420 : (focusedRow > 0 ? -layout.gridShift - CGFloat(focusedRow - 1) * rowStride : 0)
+        let gridOffset: CGFloat = shelfFocused ? 420 + layout.dockLift : (focusedRow > 0 ? -layout.gridShift - CGFloat(focusedRow - 1) * rowStride : 0)
 
         ZStack(alignment: .topLeading) {
             TopShelf(tv: tv, expanded: shelfFocused)
@@ -97,7 +103,7 @@ struct HomeView: View {
                     .contentShape(Circle())
                     .onTapGesture { tv.activateStatus(.profile) }
             } }
-                .animation(Motion.focus, value: tv.focus)
+                .animation(reduceMotion ? nil : Motion.focus, value: tv.focus)
                 .animation(Motion.appear, value: tv.lidSleepOff)
                 .animation(Motion.appear, value: tv.controller)
                 .frame(maxWidth: .infinity, alignment: .trailing)
@@ -108,9 +114,9 @@ struct HomeView: View {
         .frame(width: canvas.width, height: canvas.height, alignment: .topLeading)
         .clipped()
         .foregroundStyle(.white)
-        .animation(Motion.navigate, value: focusedRow)
-        .animation(Motion.navigate, value: shelfFocused)
-                .animation(Motion.appear, value: tv.shelfAppIndex)
+        .animation(reduceMotion ? nil : Motion.navigate, value: focusedRow)
+        .animation(reduceMotion ? nil : Motion.navigate, value: shelfFocused)
+        .animation(reduceMotion ? nil : Motion.appear, value: tv.shelfAppIndex)
     }
 }
 
@@ -143,9 +149,10 @@ struct ClockPill: View {
 struct AppGrid: View {
     @ObservedObject var tv: TVController
     @Environment(\.canvasSize) private var canvas
+    @Environment(\.canvasScale) private var canvasScale
 
     var body: some View {
-        let layout = Layout(canvas: canvas)
+        let layout = Layout(canvas: canvas, scale: canvasScale)
         // Each cell carries its own app, keyed by id, so a cell never reads a list that has
         // since changed (removing an app shortens it).
         let cells = tv.services.enumerated().map { AppCell.Item(index: $0.offset, service: $0.element) }
@@ -196,6 +203,8 @@ struct AppCell: View {
     }
 
     @ObservedObject var tv: TVController
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.canvasScale) private var canvasScale
     let item: Item
     let showsLabel: Bool
 
@@ -211,19 +220,20 @@ struct AppCell: View {
                         .padding(9)
                         .background(.black.opacity(0.7), in: Circle())
                         .padding(10)
-                        .accessibilityLabel("Favourite")
+                        .accessibilityHidden(true)
                         .allowsHitTesting(false)
                 }
             }
             .overlay(alignment: .bottom) {
                 if service.tileSymbol == nil {
                     Text(service.name)
-                        .font(.tv(.caption1))
-                        .fixedSize()
+                        .font(.system(size: max(25, 13 / max(canvasScale, 0.3)), weight: .semibold))
+                        .lineLimit(1)
+                        .frame(maxWidth: Layout.tile.width)
                         .offset(y: 50)
                         .opacity(focused && showsLabel ? 1 : 0)
                         .offset(y: focused && showsLabel ? 0 : -8)
-                        .animation(Motion.focus, value: focused)
+                        .animation(reduceMotion ? nil : Motion.focus, value: focused)
                 }
             }
             .contentShape(Rectangle())
@@ -237,10 +247,19 @@ struct AppCell: View {
                 }
             }
             .onTapGesture {
-                tv.setFocus(.app(index))
-                tv.open(service)
+                activate()
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(service.name)
+            .accessibilityValue(tv.isPinned(service.id) ? "즐겨찾기" : "")
+            .accessibilityAddTraits(focused ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { activate() }
             .zIndex(focused ? 1 : 0)
+    }
+
+    private func activate() {
+        tv.setFocus(.app(item.index))
+        tv.open(item.service)
     }
 }
 
@@ -285,15 +304,15 @@ struct AppTile: View {
             // A glass edge: a faint rim at rest, a bright top highlight when focused.
             .overlay {
                 shape.strokeBorder(LinearGradient(colors: [.white.opacity(focused ? 0.55 : 0.14), .white.opacity(focused ? 0.08 : 0.03)],
-                                                  startPoint: .top, endPoint: .bottom), lineWidth: focused ? 1.5 : 1)
+                                                  startPoint: .top, endPoint: .bottom), lineWidth: focused && reduceMotion ? 4 : focused ? 1.5 : 1)
             }
             .rotation3DEffect(.degrees(-tilt.height * 10), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
             .rotation3DEffect(.degrees(tilt.width * 12), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
-            .scaleEffect(focused ? (reduceMotion ? 1.06 : 1.14) : 1)
+            .scaleEffect(focused && !reduceMotion ? 1.14 : 1)
             .offset(y: focused && !reduceMotion ? -10 : 0)
             // Resting icons sit flat on the glass; only the focused one casts a shadow.
             .shadow(color: .black.opacity(focused ? 0.6 : 0), radius: focused ? 28 : 0, y: focused ? 24 : 0)
-            .animation(Motion.focus, value: focused)
+            .animation(reduceMotion ? nil : Motion.focus, value: focused)
             .animation(Motion.tilt, value: tilt)
     }
 

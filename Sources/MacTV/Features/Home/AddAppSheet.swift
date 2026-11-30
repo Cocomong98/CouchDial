@@ -14,8 +14,8 @@ struct AddAppSheet: View {
 
             HStack(spacing: 6) {
                 tab("웹사이트", .website, a)
-                tab("Suggested", .suggested, a)
-                tab("Mac app", .macApp, a)
+                tab("추천", .suggested, a)
+                tab("Mac 앱", .macApp, a)
                 if tv.adderTabs.contains(.steam) { tab("Steam", .steam, a) }
             }
             .padding(6)
@@ -66,47 +66,47 @@ struct AddAppSheet: View {
     private func footer(for a: AppAdder) -> String {
         switch a.tab {
         case .suggested:
-            "Select adds or removes."
+            "선택을 눌러 홈에 추가하거나 제거하세요."
         case .steam:
-            "Select adds or removes. Games open through Steam; Mac TV returns when you quit."
+            "선택을 눌러 홈에 추가하거나 제거하세요. Steam 게임을 종료하면 \(LocalBuild.displayName)으로 돌아옵니다."
         case .macApp:
-            "Select adds or removes. Type to filter."
+            "검색어로 목록을 좁히고 선택을 눌러 앱을 추가하거나 제거하세요."
         case .website:
-            "Type with the keyboard or the remote's typing box."
+            "키보드나 리모컨의 TV에서 입력을 사용하세요."
         }
     }
 
     /// Select verb follows the focused control (add/remove, show/hide, or plain Select).
     private func adderHints(_ a: AppAdder) -> HintSet {
-        .custom([.moveVertical("Choose"), .select(adderSelectVerb(a)), .back("Close")])
+        .custom([.moveVertical("이동"), .select(adderSelectVerb(a)), .back("닫기")])
     }
 
     private func adderSelectVerb(_ a: AppAdder) -> String {
         switch a.tab {
         case .website:
-            return a.row == 3 ? "Add" : "Select"
+            return a.row == 3 ? "추가" : "선택"
         case .suggested:
-            guard a.row == 1 else { return "Select" }
+            guard a.row == 1 else { return "선택" }
             let rows = tv.adderSuggestionRows
-            guard rows.indices.contains(a.selected) else { return "Select" }
+            guard rows.indices.contains(a.selected) else { return "선택" }
             switch rows[a.selected] {
             case .header:
-                return "Select"
+                return "선택"
             case .moreServices:
-                return a.moreServicesExpanded ? "Hide" : "Show"
+                return a.moreServicesExpanded ? "접기" : "펼치기"
             case .item(let pick):
-                return tv.isOnHomeScreen(pick.service) ? "Remove from Home Screen" : "홈 화면에 추가"
+                return tv.isOnHomeScreen(pick.service) ? "홈에서 제거" : "홈 화면에 추가"
             }
         case .steam:
-            guard a.row == 1 else { return "Select" }
+            guard a.row == 1 else { return "선택" }
             let games = tv.adderSteamGames
-            guard games.indices.contains(a.selected) else { return "Select" }
-            return tv.isOnHomeScreen(games[a.selected]) ? "Remove from Home Screen" : "홈 화면에 추가"
+            guard games.indices.contains(a.selected) else { return "선택" }
+            return tv.isOnHomeScreen(games[a.selected]) ? "홈에서 제거" : "홈 화면에 추가"
         case .macApp:
-            guard a.row == 2 else { return "Select" }
+            guard a.row == 2 else { return "선택" }
             let matches = tv.adderMatches
-            guard matches.indices.contains(a.selected) else { return "Select" }
-            return tv.isOnHomeScreen(matches[a.selected]) ? "Remove from Home Screen" : "홈 화면에 추가"
+            guard matches.indices.contains(a.selected) else { return "선택" }
+            return tv.isOnHomeScreen(matches[a.selected]) ? "홈에서 제거" : "홈 화면에 추가"
         }
     }
 
@@ -198,7 +198,7 @@ struct AddAppSheet: View {
                     ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                         switch row {
                         case .header(let title):
-                            Text(title)
+                            Text(["Included": "기본 제공", "Suggested for you": "맞춤 추천"][title] ?? title)
                                 .font(.tv(.caption2, emphasized: true))
                                 .foregroundStyle(onPlate ? Color.clear : Color.white.opacity(0.45))
                                 .padding(.horizontal, 8)
@@ -249,7 +249,7 @@ struct AddAppSheet: View {
                 .font(.tv(.body)).lineLimit(1)
                 .foregroundStyle(onPlate ? Color.black : Color.white)
             Spacer()
-            Text(expanded ? "Hide" : "Show")
+            Text(expanded ? "접기" : "펼치기")
                 .font(.tv(.caption2, emphasized: true))
                 .foregroundStyle(onPlate ? Color.black.opacity(0.55) : Color.white.opacity(0.55))
         }
@@ -275,7 +275,7 @@ struct AddAppSheet: View {
     }
 
     @ViewBuilder private func adderBadge(onHome: Bool, removed: Bool, onPlate: Bool) -> some View {
-        let label = removed ? "Removed" : onHome ? "On TV" : nil
+        let label = removed ? "제거됨" : onHome ? "홈에 추가됨" : nil
         if let label {
             Text(label)
                 .font(.tv(.caption2, emphasized: true))

@@ -8,6 +8,10 @@ private struct CanvasPixelsKey: EnvironmentKey {
     static let defaultValue = CGSize(width: 1920, height: 1080)
 }
 
+private struct CanvasScaleKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 1
+}
+
 extension EnvironmentValues {
     /// The TV canvas in points: 1920×1080 at 16:9, taller or wider for other window shapes.
     var canvasSize: CGSize {
@@ -18,6 +22,11 @@ extension EnvironmentValues {
     var canvasPixels: CGSize {
         get { self[CanvasPixelsKey.self] }
         set { self[CanvasPixelsKey.self] = newValue }
+    }
+
+    var canvasScale: CGFloat {
+        get { self[CanvasScaleKey.self] }
+        set { self[CanvasScaleKey.self] = newValue }
     }
 }
 
@@ -35,6 +44,7 @@ struct TVCanvas<Content: View>: View {
             let canvas = CGSize(width: window.width / scale, height: window.height / scale)
             content
                 .environment(\.canvasSize, canvas)
+                .environment(\.canvasScale, scale)
                 .environment(\.canvasPixels, CGSize(width: window.width * displayScale, height: window.height * displayScale))
                 .frame(width: canvas.width, height: canvas.height)
                 .scaleEffect(scale)

@@ -28,7 +28,7 @@ enum DisplayLevel: Equatable {
         switch self {
         case .brightness(let level): return "\(level)%"
         case .volume(let volume):
-            if volume.muted { return "Mute" }
+            if volume.muted { return "음소거" }
             if let level = volume.level { return "\(level)%" }
             return "TV"
         }

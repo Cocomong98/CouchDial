@@ -615,13 +615,24 @@ struct SettingsSheet: View {
         .padding(.bottom, 14)
     }
 
+    private func aerialCategoryName(_ name: String) -> String {
+        switch name {
+        case "Dynamic": "다이내믹"
+        case "Landscape", "Landscapes": "풍경"
+        case "Cityscape", "Cityscapes", "Cities": "도시"
+        case "Underwater": "수중"
+        case "Space": "우주"
+        default: name
+        }
+    }
+
     /// Apple's live wallpaper categories, the same as System Settings › Wallpaper; left and right choose one.
     private func aerialCategories(focused: Bool) -> some View {
         let chosen = ScreenSaverSettings.aerialCategory
-        let choices: [(id: String?, name: String)] = [(nil, "모두 섞어서 재생")] + Aerials.categories.map { ($0.id, $0.name) }
+        let choices: [(id: String?, name: String)] = [(nil, "모두 섞어서 재생")] + Aerials.categories.map { ($0.id, aerialCategoryName($0.name)) }
         // Two rows of four, so every name fits.
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 4), spacing: 14) {
-            ForEach(choices, id: \.name) { choice in
+            ForEach(choices, id: \.id) { choice in
                 let selected = choice.id == chosen
                 VStack(alignment: .leading, spacing: 8) {
                     Color.clear

@@ -14,7 +14,7 @@ struct SideLevelOSDTests {
         #expect(!brightness.intersects(volume))
         #expect(DisplayLevel.brightness(62).text == "62%")
         let muted = DisplayLevel.volume(.init(level: 40, muted: true))
-        #expect(muted.text == "Mute" && muted.fraction == 0)
+        #expect(muted.text == "음소거" && muted.fraction == 0)
         #expect(DisplayLevel.volume(.init(level: nil, muted: false)).fraction == nil)
     }
 

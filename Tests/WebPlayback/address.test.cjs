@@ -39,7 +39,7 @@ const submit = () => elements['open-website'].onsubmit({ preventDefault() {} });
   assert.equal(elements['website-address'].value, '');
   assert.equal(elements['website-go'].disabled, false);
   assert.equal(refreshes, 1);
-  assert.deepEqual(closedSheets, [['address-sheet', 'open-address']]);
+  assert.deepEqual(closedSheets, [['address-sheet']]);
   elements['website-address'].value = 'bad-address';
   const failed = submit();
   rejectRequest(new Error('<img src=x onerror=alert(1)>'));
