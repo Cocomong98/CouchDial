@@ -381,6 +381,25 @@ async function run() {
     })()`);
     assert.deepEqual(seek, { labels:['15초 뒤로','15초 앞으로'], shown:true, commands:['rewind15','forward15'],
       hiddenOnHome:true, otherService:['rewind','forward'] });
+    const dialog = await evaluate(`(() => {
+      const opener = document.querySelector('#open-power');
+      const row = document.querySelector('[data-page="page-display"]');
+      const back = document.querySelector('#page-display [data-back]');
+      const sheet = document.querySelector('#power-sheet .sheet');
+      opener.click();
+      const onOpen = document.activeElement === sheet && document.querySelector('main').inert;
+      document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key:'Tab', bubbles:true, cancelable:true }));
+      const tabInside = sheet.contains(document.activeElement);
+      row.click();
+      const onSubpage = document.activeElement === back;
+      back.click();
+      const onBack = document.activeElement === row;
+      row.dispatchEvent(new KeyboardEvent('keydown', { key:'Escape', bubbles:true, cancelable:true }));
+      const onClose = document.activeElement === opener && !document.querySelector('main').inert;
+      return { onOpen, tabInside, onSubpage, onBack, onClose };
+    })()`);
+    assert.deepEqual(dialog, { onOpen:true, tabInside:true, onSubpage:true, onBack:true, onClose:true },
+      `${width}x${height}: setting sheet contains keyboard focus and returns it on back or Escape`);
     console.log(`PASS remote layout ${width}x${height}`);
   }
 }

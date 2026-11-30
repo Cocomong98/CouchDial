@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -105,8 +105,8 @@
 </div>
 
 <div class="scrim" id="apps-sheet">
-  <div class="sheet" role="dialog" aria-label="앱">
-    <div class="sheet-head"><span id="apps-title">TV에서 열기</span><div><button class="pill" id="edit-apps">편집</button><button class="pill" data-close>완료</button></div></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="앱">
+    <div class="sheet-head"><span id="apps-title">TV에서 열기</span><div><button class="pill" id="edit-apps">편집</button><button class="pill" data-close>닫기</button></div></div>
     <button class="row-btn" id="open-files">📁  Mac의 파일</button>
     <div class="apps" id="apps"></div>
     <p class="note" id="edit-note" hidden>고정한 앱이 먼저 표시됩니다. 고정한 앱과 다른 앱은 각 그룹에서 순서를 바꿀 수 있습니다. 기본 앱을 다시 표시하려면 TV에서 앱 추가를 선택하세요.</p>
@@ -115,8 +115,8 @@
 </div>
 
 <div class="scrim" id="files-sheet">
-  <div class="sheet" role="dialog" aria-label="Mac의 파일">
-    <div class="sheet-head"><span>Mac의 파일</span><div><button class="pill" id="files-back">뒤로</button><button class="pill" data-close>완료</button></div></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Mac의 파일">
+    <div class="sheet-head"><span>Mac의 파일</span><div><button class="pill" id="files-back">뒤로</button><button class="pill" data-close>닫기</button></div></div>
     <div class="file-path" id="files-path"></div>
     <input class="field" id="files-filter" placeholder="파일 이름으로 필터링" aria-label="파일 이름으로 필터링" autocapitalize="off" autocorrect="off" spellcheck="false">
     <p class="note" id="files-msg" role="status" aria-live="polite"></p>
@@ -145,7 +145,7 @@
 </div>
 
 <div class="scrim" id="add-sheet">
-  <div class="sheet" role="dialog" aria-label="앱 추가">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="앱 추가">
     <div class="sheet-head"><span>앱 추가</span><div><button class="pill" data-close>취소</button></div></div>
     <div class="tabs" role="tablist">
       <button role="tab" id="add-web-tab" class="on">웹사이트</button>
@@ -166,9 +166,9 @@
 </div>
 
 <div class="scrim" id="power-sheet">
-  <div class="sheet settings" role="dialog" aria-label="설정">
+  <div class="sheet settings" role="dialog" aria-modal="true" aria-label="설정">
     <section class="page" id="settings-main">
-      <div class="sheet-head"><span>설정</span><div><button class="pill" data-close>완료</button></div></div>
+      <div class="sheet-head"><span>설정</span><div><button class="pill" data-close>닫기</button></div></div>
 
       <div class="section-label">취침 타이머</div>
       <div class="segmented" id="sleep-chips" role="group" aria-label="취침 타이머">
@@ -276,8 +276,8 @@
   </div>
 </div>
 
-<div id="pair" lang="ko">
-  <h1>CouchDial 리모컨 연결</h1>
+<div id="pair" lang="ko" role="dialog" aria-modal="true" aria-labelledby="pair-title">
+  <h1 id="pair-title">CouchDial 리모컨 연결</h1>
   <p>맥 화면에 표시된 6자리 연결 코드를 입력하세요.</p>
   <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="연결 코드">
   <input id="device-name" maxlength="60" placeholder="기기 이름 (선택)" aria-label="기기 이름">

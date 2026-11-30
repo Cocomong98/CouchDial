@@ -87,7 +87,7 @@ final class ProfileStore {
     }
 }
 
-/// The "Who's watching?" screen: pick a profile, add one, or remove one.
+/// The "어떤 프로필로 시청할까요?" screen: pick a profile, add one, or remove one.
 struct ProfilePicker: Equatable {
     /// A profile, or the Add tile just after the last one.
     var index = 0
@@ -228,7 +228,7 @@ struct ProfilesScreen: View {
         let picker = tv.profilePicker ?? ProfilePicker()
         let all = tv.profiles.all
         VStack(spacing: 56) {
-            Text(picker.naming == nil ? "Who's watching?" : "New profile")
+            Text(picker.naming == nil ? "어떤 프로필로 시청할까요?" : "새 프로필")
                 .font(.tv(.title2, emphasized: true))
             if let name = picker.naming {
                 naming(name)
@@ -262,13 +262,13 @@ struct ProfilesScreen: View {
 
     private func profileHints(_ picker: ProfilePicker) -> HintSet {
         if picker.naming != nil {
-            return .custom([.select("Create"), .back("Cancel")])
+            return .custom([.select("만들기"), .back("취소")])
         }
         if picker.onRemove {
-            let ok = picker.confirmingRemove ? "Confirm" : "Remove"
-            return .custom([.select(ok), .back("Close")])
+            let ok = picker.confirmingRemove ? "확인" : "제거"
+            return .custom([.select(ok), .back("닫기")])
         }
-        return .custom([.moveHorizontal("Choose"), .select("Select"), .back("Close")])
+        return .custom([.moveHorizontal("이동"), .select("선택"), .back("닫기")])
     }
 
     private func tile<Art: View, Label: View>(index: Int, focused: Bool, @ViewBuilder art: () -> Art,
@@ -291,7 +291,7 @@ struct ProfilesScreen: View {
         if picker.index < all.count, all[picker.index].id != Profile.mainID {
             let name = all[picker.index].name
             Button { tv.activateProfile(picker.index, remove: true) } label: {
-                Text(picker.confirmingRemove ? "Press again to remove \(name) and their sign-ins" : "Remove \(name)")
+                Text(picker.confirmingRemove ? "다시 누르면 \(name) 프로필과 로그인 정보가 제거됩니다." : "\(name) 제거")
                     .font(.tv(.caption2, emphasized: true))
                     .padding(.horizontal, 30)
                     .frame(height: 58)
@@ -309,7 +309,7 @@ struct ProfilesScreen: View {
             ProfileAvatar(profile: Profile(id: "new", name: name.isEmpty ? "?" : name,
                                            color: ProfileStore.colors[tv.profiles.all.count % ProfileStore.colors.count]))
             HStack(spacing: 0) {
-                Text(name.isEmpty ? "Name" : name).opacity(name.isEmpty ? 0.4 : 1)
+                Text(name.isEmpty ? "이름" : name).opacity(name.isEmpty ? 0.4 : 1)
                 Rectangle().frame(width: 3, height: 40).opacity(0.8).padding(.leading, 4)
             }
             .font(.system(size: 40, weight: .semibold))

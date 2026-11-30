@@ -101,6 +101,8 @@ enum Catalog {
                 tileSymbol: "play.rectangle", accent: "#ED944A", deep: "#2B1B16", reportsUsage: false),
         Service(id: "laftel", name: "라프텔", kind: .web(URL(string: "https://laftel.net/")!),
                 tileSymbol: "play.rectangle", accent: "#36B5B2", deep: "#102B33", reportsUsage: false),
+        Service(id: "coupangplay", name: "쿠팡플레이", kind: .web(URL(string: "https://www.coupangplay.com/")!),
+                tileSymbol: "play.rectangle", accent: "#159FDD", deep: "#10263B", reportsUsage: false),
         Service(id: "add-app", name: "앱 추가", kind: .addApp),
         Service(id: "settings", name: "설정", kind: .settings),
     ]

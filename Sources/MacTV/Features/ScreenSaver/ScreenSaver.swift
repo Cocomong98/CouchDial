@@ -83,8 +83,8 @@ enum ScreenSaverSettings {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.directoryURL = photosFolder
-        panel.prompt = "Use Folder"
-        panel.message = "Choose a folder of photos for the screen saver."
+        panel.prompt = "이 폴더 사용"
+        panel.message = "화면 보호기에 사용할 사진 폴더를 선택하세요."
         if panel.runModal() == .OK, let url = panel.url {
             photosFolder = url
             wallpaper = .photos

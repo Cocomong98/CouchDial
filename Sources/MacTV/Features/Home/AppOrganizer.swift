@@ -195,8 +195,8 @@ struct AppOrganizerSheet: View {
         VStack(alignment: .leading, spacing: 22) {
             Text("앱 정리").font(.tv(.title3, emphasized: true))
             Text(tv.organizer?.action == .remove
-                 ? "Removed apps can be added back from Add App › Suggested."
-                 : "Favourites stay first. The first six apps appear in the dock.")
+                 ? "제거한 앱은 앱 추가 → 추천에서 다시 추가할 수 있습니다."
+                 : "즐겨찾기가 먼저 표시됩니다. 첫 여섯 개 앱은 홈의 첫 줄에 배치됩니다.")
                 .font(.tv(.caption1)).foregroundStyle(.white.opacity(0.7))
 
             ScrollViewReader { proxy in
@@ -223,10 +223,10 @@ struct AppOrganizerSheet: View {
             }
 
             InputHintsBar(tv: tv, actions: [
-                .moveVertical("Choose app"),
-                .moveHorizontal("Choose action"),
+                .moveVertical("앱 이동"),
+                .moveHorizontal("동작 이동"),
                 .select(selectVerb),
-                .back("Close"),
+                .back("닫기"),
             ])
         }
         .padding(48)
@@ -238,8 +238,8 @@ struct AppOrganizerSheet: View {
     }
 
     private var selectVerb: String {
-        guard let panel = tv.organizer, panel.action == .remove else { return "Apply" }
-        return panel.confirmingRemoveID == panel.selectedID && panel.selectedID != nil ? "Press again to remove" : "Hold to remove"
+        guard let panel = tv.organizer, panel.action == .remove else { return "적용" }
+        return panel.confirmingRemoveID == panel.selectedID && panel.selectedID != nil ? "다시 눌러 제거" : "길게 눌러 제거"
     }
 
     private func scrollToSelection(_ proxy: ScrollViewProxy) {
